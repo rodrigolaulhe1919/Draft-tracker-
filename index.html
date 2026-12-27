@@ -743,6 +743,7 @@ html.fl .zmbx,.xk.dm .zmbx{display:grid;grid-template:minmax(0,1fr) auto/auto mi
 .bnops{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:10px;margin:10px 0}.bnopt{padding:3px;border:2px solid transparent;border-radius:12px;background:none;cursor:pointer;font:inherit;color:inherit}.bnopt.on{border-color:#ffd25a;background:rgba(255,210,90,.18)}.bnopt .bnnam{display:none}
 .bnupl{position:relative;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(255,214,120,.6);min-height:106px;text-align:center}.bnupl span{font-size:1.7rem;line-height:1.1}.bnupl small{display:block;font-size:.74rem}.bnupl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .bnghs{position:fixed!important;left:0;top:0;z-index:60;pointer-events:none;border-radius:6px;box-shadow:0 12px 24px rgba(0,0,0,.75)}.bnpc.bnhld .xt{opacity:.25}.bnpc.bntgt{box-shadow:inset 0 0 0 4px #ffd25a;background:rgba(255,210,90,.25)}
+.spg{grid-auto-rows:minmax(38px,max-content)}.spg button.bcp{font-size:.8rem;line-height:1.15;padding:2px 4px}
 </style>
 </head>
 <body>
@@ -1459,7 +1460,7 @@ window.addEventListener('resize',flApply);window.addEventListener('orientationch
 flApply();
 
 /* v13 preset boosters + reinforcement cards */
-var PRE=['DM','GX','5D','ZX','AV'],SETA='Set 1';
+var BCP='@pass',PRE=['DM','GX','5D','ZX','AV'],SETA='Set 1';
 function isPre(s){return PRE.indexOf(s)>-1}
 function isRf(c){return !!c&&(isPre(c.s)||!!c.pa)}
 function rfLocked(c){return isRf(c)&&c.s2&&(X.lk||{})[c.s2]}
@@ -1471,10 +1472,10 @@ drawPack=function(s){var T=boxT(s);return T.map(function(a){var tot=a.reduce(fun
 function rfFix(c){if(!c)return;if(isPre(c.s)){c.t=4}else if(!c.pa){c.s2=''}}
 var _uc=uc;uc=function(id,el){_uc(id,el);if(el.dataset.f==='s'){rfFix(gc(id));sc();render()}};
 var _uf=uf;uf=function(el){_uf(el);if(el.dataset.f==='s'){rfFix(gc(CS.sel));sc();render()}};
-var _ed=editC;editC=function(c){var h=_ed(c);if(isRf(c)){var o=setsList().filter(function(s){return s!==c.s}).map(function(s){return'<option value="'+esc(s)+'">'}).join('');h=h.replace('</div><label class="cap">Card type</label>','</div><label class="cap">Reinforcement card: 4 copies (1 per player + 1 in a booster box). Second expansion (box with the missing copy)</label><input type="number" min="1" max="999" inputmode="numeric" data-f="s2" placeholder="Set 1-999" value="'+esc(c.s2||'')+'" onchange="uf(this)"><label class="cap">Card type</label>')}return h};
-var _vcd=viewCD;viewCD=function(){var h=_vcd(),c=gc(CS.sel);if(isRf(c)&&!CS.edit)h=h.replace('<h2>Errata</h2>','<p class="cap">Reinforcement card · '+(isPre(c.s)?'preset booster '+esc(c.s):'battle city pass')+' · 4 copies · box copy in: '+esc(c.s2||'not set')+'</p><h2>Errata</h2>');return h};
-var _pa=prAdd;prAdd=function(n){var e=document.getElementById('pc'+n),c=e&&cByName(e.value.trim());_pa(n);if(c){c.pa=1;c.t=4;sc();render()}};
-var _pd=prDel;prDel=function(n,i){var id=((X.pr||{})[n]||[])[i];_pd(n,i);var c=gc(id);if(c&&c.pa){var still=Object.keys(X.pr||{}).some(function(k){return(X.pr[k]||[]).indexOf(id)>-1});if(!still){c.pa=0;rfFix(c);sc();render()}}};
+var _ed=editC;editC=function(c){var h=_ed(c);if(isRf(c)){var o=setsList().filter(function(s){return s!==c.s}).map(function(s){return'<option value="'+esc(s)+'">'}).join('');h=h.replace('</div><label class="cap">Card type</label>','</div><label class="cap">Reinforcement card: 4 copies. It also comes out in this box</label><input type="number" min="1" max="999" inputmode="numeric" data-f="s2" placeholder="Set 1-999" value="'+esc(c.s2||'')+'" onchange="uf(this)"><label class="cap">Card type</label>')}return h};
+var _vcd=viewCD;viewCD=function(){var h=_vcd(),c=gc(CS.sel);if(isRf(c)&&!CS.edit)h=h.replace('<h2>Errata</h2>','<p class="cap">Reinforcement card · '+(isPre(c.s)?'preset booster '+esc(c.s):'battle city pass')+' · 4 copies · also comes out in: '+esc(c.s2||'not set')+'</p><h2>Errata</h2>');return h};
+var _pa=prAdd;prAdd=function(n){var e=document.getElementById('pc'+n),c=e&&cByName(e.value.trim());_pa(n);if(c){rfOn(c,1);sc();render()}};
+var _pd=prDel;prDel=function(n,i){var id=((X.pr||{})[n]||[])[i];_pd(n,i);var c=gc(id);if(c&&c.pa===1){var still=Object.keys(X.pr||{}).some(function(k){return(X.pr[k]||[]).indexOf(id)>-1});if(!still){rfOff(c);sc();render()}}};
 rwTxt=function(n){if(n%2)return'1 booster';var a=((X.pr||{})[n]||[]).map(function(id){var c=gc(id);return c?'<button class="lk" onclick="CS.sel='+c.id+';CS.edit=1;CS.ei=0;go(\'cd\')">'+esc(c.n)+'</button> <span class="cap">(box: '+esc(c.s2||'not set')+')</span>':''}).filter(Boolean);return a.length?a.join(', '):'<span class="cap">Cards (not set)</span>'};
 function initPk(){X.pk={};X.era=0;X.rfb={};X.fc={};G.players.forEach(function(_,i){X.pk[i]={}});save()}
 var _sd0=startD0;startD0=function(){var o=X;_sd0.apply(this,arguments);if(X!==o&&X.started)initPk()};
@@ -1517,10 +1518,10 @@ bl=function(){var h='';G.players.forEach(function(p,pi){var r=X.ban.map(function
 function plN(){return Math.max(20,X.pn||20)}
 function plAdd(){X.pn=plN()+1;save();render()}
 function pkOpen(n){PK={lv:n,sel:((X.pr||{})[n]||[]).slice(),q:''};SN.pk='Level '+n+' cards';go('pk')}
-function pkR(){var q=(PK.q||'').toLowerCase(),L=CD.filter(function(c){return!q||c.n.toLowerCase().indexOf(q)>-1}).sort(function(a,b){return a.n.localeCompare(b.n)}).slice(0,150);if(!L.length)return'<tr><td class="cap" colspan="3">'+(CD.length?'No results':'No cards loaded.')+'</td></tr>';return L.map(function(c){var on=PK.sel.indexOf(c.id)>-1;return'<tr class="'+(on?'pks':'')+'" onclick="pkTog('+c.id+')"><td><span class="lkt">'+xth(c)+'<span>'+esc(c.n)+'</span></span></td><td>'+pv0(c)+'</td><td>'+(on?'&#10003;':'')+'</td></tr>'}).join('')}
+function pkR(){var q=(PK.q||'').toLowerCase(),L=CD.filter(function(c){return!q||c.n.toLowerCase().indexOf(q)>-1}).sort(function(a,b){return(b.pa?1:0)-(a.pa?1:0)||a.n.localeCompare(b.n)}).slice(0,150);if(!L.length)return'<tr><td class="cap" colspan="3">'+(CD.length?'No results':'No cards loaded.')+'</td></tr>';return L.map(function(c){var on=PK.sel.indexOf(c.id)>-1;return'<tr class="'+(on?'pks':'')+'" onclick="pkTog('+c.id+')"><td><span class="lkt">'+xth(c)+'<span>'+esc(c.n)+'</span></span></td><td>'+pv0(c)+'</td><td>'+(on?'&#10003;':'')+'</td></tr>'}).join('')}
 function pkTog(id){var i=PK.sel.indexOf(id);if(i>-1)PK.sel.splice(i,1);else PK.sel.push(id);document.getElementById('pkb').innerHTML=pkR();document.getElementById('pkc').textContent=PK.sel.length+' selected'}
 function viewPk(){return'<div class="pkh"><span id="pkc" class="cap">'+PK.sel.length+' selected</span><button class="b" onclick="pkSave()">Save</button></div><div class="row"><input placeholder="Search card" aria-label="Search card" value="'+esc(PK.q||'')+'" oninput="PK.q=this.value;document.getElementById(\'pkb\').innerHTML=pkR()"></div><div class="sc"><table class="st colt"><thead><tr><th>Card</th><th>Pts</th><th></th></tr></thead><tbody id="pkb">'+pkR()+'</tbody></table></div>'}
-function pkSave(){X.pr=X.pr||{};X.pr[PK.lv]=PK.sel.slice();CD.forEach(function(c){var any=Object.keys(X.pr).some(function(k){return(X.pr[k]||[]).indexOf(c.id)>-1});if(any){if(!c.pa){c.pa=1;c.t=4}}else if(c.pa){c.pa=0;rfFix(c)}});sc();save();go('pa')}
+function pkSave(){X.pr=X.pr||{};var was=X.pr[PK.lv]||[];X.pr[PK.lv]=PK.sel.slice();was.concat(PK.sel).forEach(function(id){var c=gc(id);if(!c)return;var any=Object.keys(X.pr).some(function(k){return(X.pr[k]||[]).indexOf(c.id)>-1});if(any){if(!c.pa)rfOn(c,1)}else if(c.pa===1)rfOff(c)});sc();save();go('pa')}
 viewPa=function(){var c=calc(G),h='<div class="sc"><table class="st pa"><thead><tr><th>Name</th><th>Lvl</th><th>Next reward</th></tr></thead><tbody>';G.players.forEach(function(p,i){var L=c.med[i][0];h+='<tr><td>'+pn(i)+'</td><td><b>'+L+'</b></td><td><span class="cap">Lvl '+(L+1)+'</span> '+rwTxt(L+1)+'</td></tr>'});
  h+='</tbody></table></div><p class="cap">Every Yugi medal = +1 level. Odd levels: 1 booster. Even levels: cards (same for everybody). Free boosters are opened in the Booster shop.</p><div class="bar"><button class="b g" onclick="X.pv=!X.pv;render()">Rewards by level '+(X.pv?'&#9652;':'&#9662;')+'</button></div>';
  if(X.pv){h+='<div class="sc"><table class="st pr"><tbody>';for(var n=1;n<=plN();n++){h+='<tr><td><b>'+n+'</b></td><td style="text-align:left">'+(n%2?'1 booster':((X.pr||{})[n]||[]).map(function(id,i){var c2=gc(id);return'<span class="chp" style="display:inline-block;margin:1px">'+esc(c2?c2.n:'?')+' <a href="#" onclick="prDel('+n+','+i+');return false" aria-label="Remove">&#10005;</a></span>'}).join('')+'<div class="row" style="margin:4px 0 0"><button class="b g" onclick="pkOpen('+n+')">Choose cards</button></div>')+'</td></tr>'}h+='</tbody></table></div><div class="bar"><button class="b" onclick="plAdd()">+ Add level</button></div>'}return h};
@@ -2083,7 +2084,7 @@ function bBuild(){var low={},nrm={},byK={},done={},out=[],old=[],ids=Object.keys
   else{c=JSON.parse(JSON.stringify(d));c.id=e[0];c.o=1;c.er=c.er||[];c.ru=c.ru||[];if(!isPre(c.s))c.s=EXTRA;if(c.s2)c.s2=''}
   out.push(c)});
  BASE.cards.forEach(function(r){if(!done[r.k])out.push(bCard(r))});
- out.forEach(function(c){if(isRf(c))c.t=4;phSet(c)});
+ out.forEach(function(c){if(isRf(c)){c.t=4;if(!c.s2){var o=byK[c.kb];c.s2=isPre(c.s)?(o?o.s:EXTRA):c.s}}phSet(c)});
  out.sort(function(a,b){return a.n.localeCompare(b.n)});
  CD=out;CDC={};KB={};CD.forEach(function(c){CDC[c.id]=JSON.stringify(c);if(c.kb)KB[c.id]=c.kb});SIX=GIX=null}
 function bClean(c,u){var d=JSON.parse(JSON.stringify(c));delete d.o;d.b=1;d.u=u;return d}
@@ -2132,9 +2133,9 @@ var _soB=setOk;setOk=function(v){return BASE?isPre(v)||BORD[v]!==undefined||isEx
 var _migB=mig;mig=function(){_migB();if(!BASE||!X||!X.pk)return;var ch=false,f=firstBox();Object.keys(X.pk).forEach(function(p){var o=X.pk[p];if(o)['1','Set 1','Set A'].forEach(function(s){if(o[s]!==undefined){o[f]=(o[f]||0)+o[s];delete o[s];ch=true}})});if(ch)save()};
 /* set picker */
 var _spB=spOpen;spOpen=function(id,f){if(!BASE){_spB(id,f);return}spClose();window.SP={id:id,f:f};var c=f==='flt'?null:gc(id);if(f!=='flt'&&!c)return;
- var cur=f==='flt'?CS.st||'':f==='s'?c.s:c.s2,n={},d=document.createElement('div');CD.forEach(function(x){n[x.s]=(n[x.s]||0)+1});
- var b=function(v,l,k){return'<button class="'+k+((cur||'')===v?' on':'')+'" data-v="'+esc(v)+'">'+l+'</button>'},h='<div class="md spm"><p>'+(f==='flt'?'Show set':f==='s'?'Set':'Box with the surplus copy')+'</p><input id="spq" placeholder="Search box" aria-label="Search box" oninput="spFil(this.value)"><div class="spg">';
- h+=b('',f==='flt'?'All sets':'None','w6');if(f!=='s2')h+=PRE.map(function(s){return b(s,s,'w2')}).join('');
+ var cur=f==='flt'?CS.st||'':f==='s'?(c.pa&&!isPre(c.s)?BCP:c.s):c.s2,n={},d=document.createElement('div');CD.forEach(function(x){n[x.s]=(n[x.s]||0)+1;if(x.s2&&x.s2!==x.s)n[x.s2]=(n[x.s2]||0)+1});
+ var b=function(v,l,k){return'<button class="'+k+((cur||'')===v?' on':'')+'" data-v="'+esc(v)+'">'+l+'</button>'},h='<div class="md spm"><p>'+(f==='flt'?'Show set':f==='s'?'Set':'Box where the card comes out')+'</p><input id="spq" placeholder="Search box" aria-label="Search box" oninput="spFil(this.value)"><div class="spg">';
+ if(f!=='s2')h+=b('',f==='flt'?'All sets':'None','w6');if(f!=='s2')h+=PRE.map(function(s){return b(s,s,'w2')}).join('')+b(BCP,'Battle city pass','w2 bcp');
  h+=BASE.boxes.map(function(x){return b(x.n,esc(x.n)+' <small>'+x.d.slice(0,4)+(f==='flt'?' · '+(n[x.n]||0):'')+'</small>','w6 bxn')}).join('');
  if(f!=='s2')h+=b(EXTRA,'Extra, no number'+(f==='flt'?' <small>'+(n[EXTRA]||0)+'</small>':''),'w6');
  h+='<span class="w6 cap exl">Extra sets, and the box they come out in</span>';for(var i=1;i<=(BASE.extra||99);i++)h+=b('Extra '+i,'Extra '+i+(BASE.extra?' <small>'+esc(xBox('Extra '+i))+(f==='flt'?' · '+(n['Extra '+i]||0):'')+'</small>':''),'w6 bxn');
@@ -2142,9 +2143,19 @@ var _spB=spOpen;spOpen=function(id,f){if(!BASE){_spB(id,f);return}spClose();wind
  d.onclick=function(e){var t=e.target.closest&&e.target.closest('button');if(!t){if(e.target===d)spClose();return}if(t.dataset.c){spClose();return}spSet(t.dataset.v)};document.body.appendChild(d);
  var on=d.querySelector('.on');if(on&&cur)on.scrollIntoView({block:'center'})};
 function spFil(q){q=q.trim().toLowerCase();var ex=/^(?:extra\s*)?(\d{1,2})$/.exec(q);document.querySelectorAll('#spo .spg>*').forEach(function(e){var t=ex?e.dataset.v==='Extra '+(+ex[1]):e.textContent.toLowerCase().indexOf(q)>-1;e.style.display=!q||t?'':'none'})}
-var _ssB=spSet;spSet=function(v){if(window.SP&&SP.f==='flt'){CS.st=v;CS.pg=0;spClose();render();return}_ssB(v)};
+var _ssB=spSet;spSet=function(v){if(window.SP&&SP.f==='flt'){CS.st=v;CS.pg=0;spClose();render();return}var c=window.SP&&gc(SP.id);if(!BASE||!c){_ssB(v);return}rfSet(c,SP.f,v);sc();if(X.started)save();spClose();render()};
+/* v68: a card of an era booster or of the Battle city pass keeps its place in its own box, and its total is 4.
+   era: s=era, s2=box. pass: pa=1 (reward of a draft) or 2 (marked in the Card list), s and s2=box. t0=total to go back to */
+function boxOf(c){if(!isPre(c.s))return c.s;if(c.s2)return c.s2;var o=BASE&&BASE.cards.filter(function(r){return r.k===c.kb})[0];return o?o.s:EXTRA}
+function rfOn(c,pa,era){var bx=boxOf(c);if(!isRf(c))c.t0=tDef(c);if(era)c.s=era;else c.s=bx;if(pa)c.pa=pa;c.s2=bx;c.t=4}
+function rfOff(c,bx){var w=isRf(c);bx=bx===undefined?boxOf(c):bx;c.pa=0;c.s=bx;c.s2='';if(w){c.t=c.t0===undefined?BASE&&BASE.copies||3:c.t0;delete c.t0;if(X.started&&tT())X.tt[c.id]=c.t}}
+function rfSet(c,f,v){if(f==='s2'){c.s2=v;if(!isPre(c.s))c.s=v;return}
+ if(v===BCP){rfOn(c,2);return}if(isPre(v)){rfOn(c,0,v);if(c.pa===2)c.pa=0;return}
+ if(c.pa===1){c.s=c.s2=v;return}rfOff(c,v)}
+var _cb68=ctb;ctb=function(){return _cb68().replace(/(onclick="spOpen\((\d+),'s'\)">)[^<]*</g,function(m,a,id){var c=gc(id);return c&&c.pa&&!isPre(c.s)?a+'Battle city pass<':m})};
+var _ec68=editC;editC=function(c){var h=_ec68(c);return c.pa&&!isPre(c.s)?h.replace(/(onclick="spOpen\(\d+,'s'\)">)[^<]*</,'$1Battle city pass<'):h};
 /* card list: set filter, 50 rows built at a time */
-function cFil(){var q=(CS.q||'').toLowerCase();return CD.filter(function(c){return(!q||c.n.toLowerCase().indexOf(q)>-1)&&(!CS.kd||c.k===CS.kd)&&(!CS.sb||(CS.sb==='pendulo'?c.pe:c.sb===CS.sb))&&(!CS.st||c.s===CS.st||c.s2===CS.st)}).sort(csort)}
+function cFil(){var q=(CS.q||'').toLowerCase();return CD.filter(function(c){return(!q||c.n.toLowerCase().indexOf(q)>-1)&&(!CS.kd||c.k===CS.kd)&&(!CS.sb||(CS.sb==='pendulo'?c.pe:c.sb===CS.sb))&&(!CS.st||(CS.st===BCP?!!c.pa:c.s===CS.st||c.s2===CS.st))}).sort(csort)}
 var _clB=cdList;cdList=function(){return BASE?cFil():_clB()};
 var _ctbB=ctb;ctb=function(){if(!BASE)return _ctbB();var L=cFil(),n=L.length,key=[CS.q,CS.kd,CS.sb,CS.st,CS.sk,CS.sd].join('|');if(CS.bk!==key){if(CS.bk!==undefined)CS.pg=0;CS.bk=key}
  var np=Math.max(1,Math.ceil(n/50)),pg=Math.max(0,Math.min(np-1,CS.pg||0)),sl=L.slice(pg*50,pg*50+50),all=CD,q=[CS.q,CS.kd,CS.sb],r='<tr><td colspan="4" class="cap">No results</td></tr>';
@@ -2152,7 +2163,7 @@ var _ctbB=ctb;ctb=function(){if(!BASE)return _ctbB();var L=cFil(),n=L.length,key
  CS.pg=pg;CS.np=np;CS.pn=n;var pb=document.getElementById('pgb');if(pb)pb.innerHTML=pgInner();
  return r+(np>1?'<tr class="pgr"><td colspan="4"><div class="bar">'+pgInner()+'</div></td></tr>':'')};
 var _vcD=viewC;viewC=function(){var h=_vcD();if(!BASE)return h;
- h=h.replace(/(<input placeholder="Search card by name"[^>]*><\/div>)/,function(m){return m+'<div class="row"><button class="b g flt'+(CS.st?' on':'')+'" onclick="spOpen(0,\'flt\')">Set: '+esc(CS.st||'All')+' ▾</button></div>'});
+ h=h.replace(/(<input placeholder="Search card by name"[^>]*><\/div>)/,function(m){return m+'<div class="row"><button class="b g flt'+(CS.st?' on':'')+'" onclick="spOpen(0,\'flt\')">Set: '+esc(CS.st===BCP?'Battle city pass':CS.st||'All')+' ▾</button></div>'});
  return h};
 /* long lists */
 var _ccgB=ccGrid;ccGrid=function(){if(!BASE)return _ccgB();var f=ccList,L=f();if(L.length<=240)return _ccgB();ccList=function(){return L.slice(0,240)};try{return _ccgB()+'<p class="cap" style="grid-column:1/-1">Showing 240 of '+L.length+' cards. Use the search to find more.</p>'}finally{ccList=f}};
@@ -2545,7 +2556,7 @@ function tBase(c){return c.kb&&String(c.id)===String(c.kb)}
 function tT(){return X.tt&&X.tt.d?X.tt:null}
 function tOf(c){if(!c)return 0;if(isRf(c))return 4;var o=inD()&&tT();if(!o)return tDef(c);var v=o[c.id];return v!==undefined?v:tBase(c)?o.d:tDef(c)}
 function tPut(c,v){if(!inD()){c.t=v;return true}if(!tT())ttInit();if(!tT())return false;X.tt[c.id]=v;return true}
-function ttSnap(){if(!BASE||!BFULL)return undefined;var o={d:BASE.copies||3};CD.forEach(function(c){var t=tDef(c);if(!tBase(c)||t!==o.d)o[c.id]=t});return o}
+function ttSnap(){if(!BASE||!BFULL)return undefined;var o={d:BASE.copies||3};CD.forEach(function(c){var t=isRf(c)?(c.t0===undefined?o.d:c.t0):tDef(c);if(!tBase(c)||t!==o.d)o[c.id]=t});return o}
 /* drafts from before this version take the totals of the list once, after their online copy was read */
 function ttInit(){if(!X.started||tT()||!BASE||!BFULL||!G.players.length)return;if(X.cloud){var b=BASE3[X.code];if(!CL||!b||(b.X&&b.X.tt&&b.X.tt.d))return}var t=ttSnap();if(t){X.tt=t;save()}}
 var _fl67=fld;fld=function(c,k,l,n){return _fl67(k==='t'?Object.assign({},c,{t:tOf(c)}):c,k,l,n)};
