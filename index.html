@@ -1258,7 +1258,7 @@ CD=ld(CK,[]);DK=ld(DKK,{decks:[],sel:null});PF=ld(PFK,{n:'',a:''});SL=ld('drafts
 BK0=[['The game','At the start of the game, each player receives 15 packs from Set 1 (3 cards per pack) and the DM pack, which contains 8 reinforcement cards (always the same ones). At the beginning of each booster era, every player receives 1 pack containing 8 reinforcement cards. The booster names are DM, GX, 5D, ZX and AV. These packs are preset: their contents are the same for every player.\nEach reinforcement card has 4 copies in the game: one for each player and one in a booster box. A reinforcement card cannot be played until the box that holds its remaining copy has been opened. Once a player can purchase that set, the card can be played.\n1 vs 1 duels between 3 players. A set is played over 3 rounds.\nIn every round everybody plays everybody, twice against each rival (6 games). Each game is a best of 3, called a Match. Whoever wins the most Matches wins the round.\nMatch order (3 players): everybody rolls a die; the highest roll plays the lowest. The winner then plays whoever sat out, and finally the remaining two players face each other. The second cycle of the round repeats the order of the first one.\nRounds and Matches are numbered continuously and never restart.\nWhen a Player wins a Round, they cannot change the Deck used in that Round. However, they are allowed to make changes to their Side Deck.\nIf a card in the winning Player’s Deck becomes Limited or Semi-Limited, the player must add a card from their Side Deck to their Main Deck to maintain the same number of cards.\nIf a card in the Extra Deck becomes Forbidden, the player may replace it with a card from outside their Side Deck.'],
 ['Points per round','1st place: 3 points. 2nd place: 2 points. 3rd place: 3 points. Tied players share the highest position possible and the rest are filled in afterwards (if two tie for first, the other one is second).\nWinning more than one round in the same set pays 1 point less for each previous win (3, 2, 1). This restarts every set.\nExtra point: 3 rounds in a row without winning, even across sets.'],
 ['Medals','When a set ends three medals are given: Yugi (1st), Kaiba (2nd) and Joey (3rd). They are cumulative.\n2 Kaiba turn into 1 Yugi and 2 Joey turn into 1 Kaiba.\nA tie in a set works exactly like a tie in a round: tied players share the highest position possible and the rest are filled in afterwards.'],
-['Pass','Every Yugi medal raises your pass level by 1.\nOdd levels (1, 3, 5…) give 1 booster. Even levels (2, 4, 6…) give predetermined cards, the same for every player.\nA free booster is opened from the Booster shop.'],
+['Pass','Every Yugi medal raises your pass level by 1.\nOdd levels (1, 3, 5…) give 1 booster. Even levels (2, 4, 6…) give predetermined cards, the same for every player.\nA free booster can be used on any box that is available in the Booster shop.'],
 ['Booster','Spend 3 points to buy a booster of 3 cards from an expansion of your choice.\nThe cards come from the copies still in play of that expansion that nobody owns yet.'],
 ['Banlist','3 rounds won in a row (a tie with another player does not count but does not reset the streak): a card of that player can be limited or semi-limited. It stays 5 sets on the banlist and is released automatically.\n2 sets won in a row: same rule as 3 rounds.\nLimited (1) needs at least 2 copies and semi-limited (2) at least 3 copies; a limit can never reduce a card to 0 copies. The limit applies to the copies you own.\nEvery card that leaves the banlist cannot be banned again for 3 sets (5 if it was forbidden).'],
 ['Forbidden cards','3 sets won in a row: a card of which the player has only 1 copy (or only 1 enabled copy, i.e. it is currently limited) can be forbidden. It stays 7 sets. If it was limited, the sanction starts over when it becomes forbidden. When it ends it leaves the banlist and the 3 copies come back.']];
@@ -1420,7 +1420,7 @@ var got=drawPack(s),o=colOf(m);got.forEach(function(id){o[id]=(o[id]||0)+1});
 if(free)X.fb[m]--;else{G.bo=G.bo||[];G.bo[m]=(G.bo[m]||0)+1}
 X.bl=X.bl||[];X.bl.unshift({p:m,s:s,c:got,f:free?1:0,d:Date.now()});BSt={set:s,msg:'',cards:got,step:0,rev:0,last:[]};save();go('bo')}
 function viewBs(){if(!X.started)return'<p class="em">Create or load a draft first.</p>';var m=me(),c=calc(G),fb=(X.fb||{})[m]||0,L=setsList();
-var h='<div class="xcard"><b>'+pn(m)+'</b><span class="cap">'+c.pts[m]+' points · '+fb+' free booster'+(fb===1?'':'s')+'</span></div>';
+var h='<div class="xcard"><b>'+pn(m)+'</b><span class="cap">'+c.pts[m]+' points · '+fb+' free booster'+(fb===1?'':'s')+(fb?'. Use '+(fb===1?'it':'them')+' on any available box.':'')+'</span></div>';
 if(!L.length)return h+'<p class="em">No expansions in the card list yet.</p>';
 if(BSt.msg)h+='<p class="err">'+esc(BSt.msg)+'</p>';
 h+=L.map(function(s){var n=boxN(s);return'<div class="bbx"><div class="bbi"><span class="bbo">▤</span></div><div class="bbt"><b>'+esc(s)+'</b><span class="cap">Booster box · '+n+' pack'+(n===1?'':'s')+' left</span><span class="cap">Each pack: 1 card of 1-5 pts, 1 of 6-10 pts, 1 of 11-100 pts</span><div class="bar" style="margin-top:6px"><button class="b" data-s="'+esc(s)+'" '+(c.pts[m]<3||n<1?'disabled ':'')+'onclick="buyB(this.dataset.s,0)">Open (3 pts)</button><button class="b g" data-s="'+esc(s)+'" '+(fb&&n>0?'':'disabled ')+'onclick="buyB(this.dataset.s,1)">Use free booster</button></div></div></div>'}).join('');
@@ -2191,14 +2191,13 @@ function trollCard(){return CD.filter(isTroll)[0]}
 var _pvT=pv0;pv0=function(c){return isTroll(c)?0:_pvT(c)};
 /* replaces the 1-5 pts card (slot 0); that card stays in the box */
 var _dpT=drawPack;drawPack=function(s){var r=_dpT(s),t=BASE&&!isPre(s)&&s!==firstBox()&&trollCard();if(t&&Math.random()<TROLL){var c=gc(r[0]);if(isRf(c)&&X.rfb&&X.rfb[c.id])X.rfb[c.id]--;r[0]=t.id}return r};
-/* newest expansion (release order) that any player already opened, is not locked and still has packs */
-function lastBox(){var o={};(X.bl||[]).forEach(function(e){if(BORD[e.s]!==undefined&&!(X.lk||{})[e.s])o[e.s]=1});return Object.keys(o).sort(function(a,b){return BORD[b]-BORD[a]}).filter(function(s){return boxN(s)>0})[0]||''}
-function trollPay(b0){if(BSt===b0||!BSt.cards||!BSt.cards.length)return;var t=trollCard(),n=t?BSt.cards.filter(function(id){return id===t.id}).length:0;if(!n)return;var m=me(),s=lastBox();delete colOf(m)[t.id];
- if(s){X.pk=X.pk||{};X.pk[m]=X.pk[m]||{};X.pk[m][s]=(X.pk[m][s]||0)+n}else{X.fb=X.fb||{};X.fb[m]=(X.fb[m]||0)+n}
- BSt.tr={n:n,s:s};save()}
+/* the prize is a free booster, like the ones of the pass: the player picks any box available in the shop */
+function trollPay(b0){if(BSt===b0||!BSt.cards||!BSt.cards.length)return;var t=trollCard(),n=t?BSt.cards.filter(function(id){return id===t.id}).length:0;if(!n)return;var m=me();delete colOf(m)[t.id];
+ X.fb=X.fb||{};X.fb[m]=(X.fb[m]||0)+n;
+ BSt.tr={n:n};save()}
 var _buT=buyN;buyN=function(s,f){var b=BSt;_buT(s,f);trollPay(b);bPre()};
 var _opT=openN;openN=function(s){var b=BSt;_opT(s);trollPay(b);bPre()};
-function trollTx(){var t=BSt.tr;return t.s?t.n+' free pack'+(t.n>1?'s':'')+' of '+esc(t.s):t.n+' free booster'+(t.n>1?'s':'')}
+function trollTx(){var t=BSt.tr;return t.n+' free booster'+(t.n>1?'s':'')}
 /* covers.json: {box name: image} */
 var CVD={};
 function cvL(s){return CVD[s]?[CVD[s]]:isPre(s)&&PIMG[s]?[PIMG[s]]:[]}
@@ -2218,11 +2217,11 @@ function cTier(c){if(isTroll(c))return'tt';var p=+pv0(c)||0;return p>=100?'r100'
 function hasRays(t){return t==='tt'||t.charAt(0)==='r'}
 var _vbN=viewBo;viewBo=function(){if(BSt.cards&&BSt.cards.length&&!BSt.rev)return packH();
  var h=_vbN();if(!BSt.cards||!BSt.cards.length)return h;
- if(BSt.fin){if(BSt.tr)h=h.replace('<div class="bsum">','<div class="trw">Three Trolling Trolls! You won '+trollTx()+'. Open in the Booster shop.</div><div class="bsum">');return h.replace('class="bo bsm"','class="bo bsm'+(BSt.fs?'':' anm')+'"')}
+ if(BSt.fin){if(BSt.tr)h=h.replace('<div class="bsum">','<div class="trw">Three Trolling Trolls! You won '+trollTx()+'. Use '+(BSt.tr.n>1?'them':'it')+' on any available box in the Booster shop.</div><div class="bsum">');return h.replace('class="bo bsm"','class="bo bsm'+(BSt.fs?'':' anm')+'"')}
  var cs=BSt.cards.map(gc).filter(Boolean),c=cs[BSt.step];if(!c||h.indexOf('id="bcd"')<0)return h;
  var t=cTier(c),st=imSt(c),dn=bDn(),w=dn||!st&&BSt.shown!==BSt.step&&!BSt.late,nw=BSt.shown!==BSt.step&&!w;if(st===2)h=h.replace(/(<div class="bcd" id="bcd">)[\s\S]*?(<\/div><div class="bnam">)/,function(m,a,b){return a+bcardH(Object.assign({},c,{im:''}),1)+b});h=h.replace('<div class="bo">','<div class="bo bo2 '+(w?'t0':t)+'">'+(hasRays(t)&&!w?'<i class="rays"></i>':''));
  h=h.replace(/<div class="bcd" id="bcd">([\s\S]*?)<\/div><div class="bnam">/,function(m,a){return'<div class="bcd'+(dn?' cdown64'+(BSt.en!==bKey()?' centr64':''):w?' wait':nw?' new':'')+'" id="bcd"><div class="flp"><i class="fbk"></i><div class="ffr">'+(isTroll(c)?a.replace(/<b class="xn bow">[^<]*<\/b>/,''):a)+'<i class="shn"></i></div></div></div><div class="bnam">'});
- if(t==='tt'&&BSt.tr&&!w)h=h.replace(/(<div class="bnam">[^<]*<\/div>)/,function(m){return m+'<div class="trw">You won '+trollTx()+'! This card is not kept.</div>'});
+ if(t==='tt'&&BSt.tr&&!w)h=h.replace(/(<div class="bnam">[^<]*<\/div>)/,function(m){return m+'<div class="trw">You won '+trollTx()+'! Use '+(BSt.tr.n>1?'them':'it')+' on any available box. This card is not kept.</div>'});
  if(cs.length-BSt.step>1)h=h.replace(/((?:Next card ›|Flip card)<\/button>)/,function(m){return m+'<button class="lk bsk" onclick="bSkip()">Skip to all cards</button>'});
  return h};
 /* v64: every card comes out face down; the first tap turns it over, the second one moves on */
