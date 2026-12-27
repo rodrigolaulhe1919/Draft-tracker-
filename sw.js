@@ -1,5 +1,7 @@
-var C='draftsito-v59',F=['./','index.html','life.mp3','manifest.json','icon-192.png','icon-512.png'];
+var C='draftsito-v60',I='draftsito-img',F=['./','index.html','life.mp3','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(F).then(function(){return Promise.all(['cards.json?v=54','covers.json?v=57'].map(function(x){return c.add(x).catch(function(){})}))})}).then(function(){return self.skipWaiting()}))});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x!==I}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin||/music\.mp3$/.test(new URL(r.url).pathname))return;
+/* card photos never change: once downloaded they are served from their own cache, which survives new versions */
+if(/\/img\/\d+\.webp$/.test(new URL(r.url).pathname)){e.respondWith(caches.open(I).then(function(c){return c.match(r).then(function(m){return m||fetch(r).then(function(res){if(res&&res.ok)c.put(r,res.clone()).catch(function(){});return res})})}));return}
 e.respondWith(caches.match(r).then(function(m){var n=fetch(r).then(function(res){if(res&&res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res}).catch(function(){return m});return m||n}))});

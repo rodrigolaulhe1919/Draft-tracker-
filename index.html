@@ -1665,7 +1665,7 @@ var SWP={x:0,y:0,on:0};
 document.addEventListener('touchstart',function(e){SWP.on=0;if(tab!=='cd'||(CS.edit&&canEdit())||e.touches.length!==1)return;var t=e.target;if(t.closest&&t.closest('input,textarea,select'))return;SWP.x=e.touches[0].clientX;SWP.y=e.touches[0].clientY;SWP.on=1},{passive:true});
 document.addEventListener('touchend',function(e){if(!SWP.on)return;SWP.on=0;var t=e.changedTouches[0],dx=t.clientX-SWP.x,dy=t.clientY-SWP.y;if(flOn()){var a=dy;dy=-dx;dx=a}if(Math.abs(dx)>=60&&Math.abs(dx)>Math.abs(dy)*1.6)cdNav(dx>0?-1:1)},{passive:true});
 /* v33 tap photo = full size */
-function cdBig(u){return String(u).replace(/(Special:FilePath\/[^?]*\?[^#]*?width=)\d+/,'$1700').replace(/\/\d+px-/,'/700px-')}
+function cdBig(u){return String(phAlt(u)||u).replace(/(Special:FilePath\/[^?]*\?[^#]*?width=)\d+/,'$1700').replace(/\/\d+px-/,'/700px-')}
 function cdZoomOpen(src){var o=document.getElementById('cdz');if(o)o.remove();o=document.createElement('div');o.id='cdz';o.onclick=function(){o.remove()};var im=document.createElement('img');im.alt='';im.src=src;o.appendChild(im);var big=cdBig(src);if(big!==src){var p=new Image();p.onload=function(){im.src=big};p.src=big}document.body.appendChild(o)}
 document.addEventListener('click',function(e){var t=e.target;if(tab!=='cd'||CS.edit||!t||!t.closest)return;var ph=t.closest('.xph');if(ph){var im=ph.querySelector('img');if(im)cdZoomOpen(im.getAttribute('src'))}});
 var _r12=render;render=function(){var o=document.getElementById('cdz');if(o&&tab!=='cd')o.remove();_r12()};
@@ -1987,6 +1987,13 @@ function bGet(k){return new Promise(function(ok){bKv('readonly',function(s){if(!
 function bStore(){clearTimeout(DWT);DWT=setTimeout(bStoreNow,200)}
 function bStoreNow(){DWT=null;var t=JSON.stringify({docs:DOCS,pend:PEND,sync:BSYNC,full:BFULL});bKv('readwrite',function(s){if(s)try{s.put(t,'draftsito-docs')}catch(e){}})}
 window.addEventListener('pagehide',function(){if(DWT)bStoreNow()});
+/* v60: card photos live in the repository (img/<konami id>.webp). Yugipedia is the fallback, and gives the large photo in the zoom.
+   NOPH: base cards without a photo in img/. Photos uploaded by a player (data:) always win. */
+var NOPH=[];
+function phRow(u){var m=/^img\/(\d+)\.webp$/.exec(u||'');if(!m||!BASE)return null;if(!BASE.ix){BASE.ix={};BASE.cards.forEach(function(r){BASE.ix[r.k]=r})}return BASE.ix[m[1]]||null}
+function phAlt(u){var r=phRow(u);return r?bImg(r.i):''}
+function phSet(c){if(c.kb&&NOPH.indexOf(c.kb)<0&&(!c.im||/yugipedia\.com/.test(c.im)))c.im='img/'+c.kb+'.webp'}
+document.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='IMG')return;var a=phAlt(t.getAttribute('src'));if(a)t.src=a},true);
 function bImg(i){return i?'https://yugipedia.com/wiki/Special:FilePath/'+encodeURIComponent(i)+'?width=220':''}
 function bCard(r){var c={id:r.k,kb:r.k,n:r.n,s:r.s,p:r.p,t:BASE.copies||3,j:0,k:r.y,sb:r.b,pe:r.pe||0,d:r.d,im:bImg(r.i),er:[],ru:[],cn:r.c};if(r.y==='m'){c.at=r.at;c.lv=r.lv;c.atk=r.a;c.df=r.df}return c}
 function bBuild(){var low={},nrm={},byK={},done={},out=[],old=[],ids=Object.keys(DOCS).sort(function(a,b){return a-b});
@@ -2000,7 +2007,7 @@ function bBuild(){var low={},nrm={},byK={},done={},out=[],old=[],ids=Object.keys
   else{c=JSON.parse(JSON.stringify(d));c.id=e[0];c.o=1;c.er=c.er||[];c.ru=c.ru||[];if(!isPre(c.s))c.s=EXTRA;if(c.s2)c.s2=''}
   out.push(c)});
  BASE.cards.forEach(function(r){if(!done[r.k])out.push(bCard(r))});
- out.forEach(function(c){if(isRf(c))c.t=4});
+ out.forEach(function(c){if(isRf(c))c.t=4;phSet(c)});
  out.sort(function(a,b){return a.n.localeCompare(b.n)});
  CD=out;CDC={};KB={};CD.forEach(function(c){CDC[c.id]=JSON.stringify(c);if(c.kb)KB[c.id]=c.kb});SIX=GIX=null}
 function bClean(c,u){var d=JSON.parse(JSON.stringify(c));delete d.o;d.b=1;d.u=u;return d}
@@ -2137,7 +2144,7 @@ function noMo(){try{return matchMedia('(prefers-reduced-motion: reduce)').matche
 var BIM={};
 function imSt(c){if(!c.im||/^data:/.test(c.im))return 1;return BIM[c.im]||0}
 function bPre(){if(tab!=='bo'||!BSt.cards)return;var q=[],b=BSt,on=0;BSt.cards.forEach(function(id){var c=gc(id);if(c&&!imSt(c)&&q.indexOf(c.im)<0)q.push(c.im);else if(c&&imSt(c)===2&&q.indexOf(c.im)<0){delete BIM[c.im];q.push(c.im)}});
- function nx(){if(BSt!==b||!q.length)return;var u=q.shift(),t=0;on++;(function go1(){var p=new Image();p.onload=function(){BIM[u]=1;end(u)};p.onerror=function(){if(t++<1)setTimeout(go1,700);else{BIM[u]=2;end(u)}};p.src=u})()}
+ function nx(){if(BSt!==b||!q.length)return;var u=q.shift(),t=0;on++;(function go1(){var p=new Image();p.onload=function(){BIM[u]=1;end(u)};p.onerror=function(){if(t++<1)setTimeout(go1,700);else{BIM[u]=2;end(u)}};p.src=t&&phAlt(u)||u})()}
  function end(u){on--;nx();var c=b===BSt&&BSt.rev===1&&BSt.cards&&gc(BSt.cards[BSt.step]);if(c&&c.im===u&&BSt.shown!==BSt.step)render()}
  for(var i=0;i<8;i++)nx()}
 /* sparks: short lived elements, removed when their animation ends */
