@@ -744,6 +744,7 @@ html.fl .zmbx,.xk.dm .zmbx{display:grid;grid-template:minmax(0,1fr) auto/auto mi
 .bnupl{position:relative;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(255,214,120,.6);min-height:106px;text-align:center}.bnupl span{font-size:1.7rem;line-height:1.1}.bnupl small{display:block;font-size:.74rem}.bnupl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .bnghs{position:fixed!important;left:0;top:0;z-index:60;pointer-events:none;border-radius:6px;box-shadow:0 12px 24px rgba(0,0,0,.75)}.bnpc.bnhld .xt{opacity:.25}.bnpc.bntgt{box-shadow:inset 0 0 0 4px #ffd25a;background:rgba(255,210,90,.25)}
 .spg{grid-auto-rows:minmax(38px,max-content)}.spg button.bcp{font-size:.8rem;line-height:1.15;padding:2px 4px}
+.lkdbx .bbi{filter:grayscale(1) brightness(.55)}.lkdbx .cap{opacity:.75}.lkdtg{display:block;color:#ffd25a;font-size:.86rem;font-weight:700}
 </style>
 </head>
 <body>
@@ -1259,7 +1260,7 @@ BK0=[['The game','At the start of the game, each player receives 15 packs from S
 ['Points per round','1st place: 3 points. 2nd place: 2 points. 3rd place: 3 points. Tied players share the highest position possible and the rest are filled in afterwards (if two tie for first, the other one is second).\nWinning more than one round in the same set pays 1 point less for each previous win (3, 2, 1). This restarts every set.\nExtra point: 3 rounds in a row without winning, even across sets.'],
 ['Medals','When a set ends three medals are given: Yugi (1st), Kaiba (2nd) and Joey (3rd). They are cumulative.\n2 Kaiba turn into 1 Yugi and 2 Joey turn into 1 Kaiba.\nA tie in a set works exactly like a tie in a round: tied players share the highest position possible and the rest are filled in afterwards.'],
 ['Pass','Every Yugi medal raises your pass level by 1.\nOdd levels (1, 3, 5…) give 1 booster. Even levels (2, 4, 6…) give predetermined cards, the same for every player.\nA free booster can be used on any box that is available in the Booster shop.'],
-['Booster','Spend 3 points to buy a booster of 3 cards from an expansion of your choice.\nThe cards come from the copies still in play of that expansion that nobody owns yet.'],
+['Booster','Spend 3 points to buy a booster of 3 cards from an expansion that is available.\nAt the start only the first expansion is available. When a box runs out of packs the next expansion opens, and any player can also open one with the Unlock button.\nThe cards come from the copies still in play of that expansion that nobody owns yet.'],
 ['Banlist','3 rounds won in a row (a tie with another player does not count but does not reset the streak): a card of that player can be limited or semi-limited. It stays 5 sets on the banlist and is released automatically.\n2 sets won in a row: same rule as 3 rounds.\nLimited (1) needs at least 2 copies and semi-limited (2) at least 3 copies; a limit can never reduce a card to 0 copies. The limit applies to the copies you own.\nEvery card that leaves the banlist cannot be banned again for 3 sets (5 if it was forbidden).'],
 ['Forbidden cards','3 sets won in a row: a card of which the player has only 1 copy (or only 1 enabled copy, i.e. it is currently limited) can be forbidden. It stays 7 sets. If it was limited, the sanction starts over when it becomes forbidden. When it ends it leaves the banlist and the 3 copies come back.']];
 var BKV=9;
@@ -1463,7 +1464,7 @@ flApply();
 var BCP='@pass',PRE=['DM','GX','5D','ZX','AV'],SETA='Set 1';
 function isPre(s){return PRE.indexOf(s)>-1}
 function isRf(c){return !!c&&(isPre(c.s)||!!c.pa)}
-function rfLocked(c){return isRf(c)&&c.s2&&(X.lk||{})[c.s2]}
+function rfLocked(c){return isRf(c)&&c.s2&&isLk(c.s2)}
 setsList=function(){var o={};CD.forEach(function(c){if(c.s&&!isPre(c.s))o[c.s]=1;if(c.s2)o[c.s2]=1});return Object.keys(o).sort()};
 function bav(c,s){if(isRf(c))return c.s2===s?Math.max(0,tOf(c)-G.players.length-((X.rfb||{})[c.id]||0)):0;return c.s===s?remC(c):0}
 boxT=function(s){var T=[[],[],[]];CD.forEach(function(c){if(bav(c,s)>0)T[tierOf(c)].push(c)});return T};
@@ -1477,7 +1478,7 @@ var _vcd=viewCD;viewCD=function(){var h=_vcd(),c=gc(CS.sel);if(isRf(c)&&!CS.edit
 var _pa=prAdd;prAdd=function(n){var e=document.getElementById('pc'+n),c=e&&cByName(e.value.trim());_pa(n);if(c){rfOn(c,1);sc();render()}};
 var _pd=prDel;prDel=function(n,i){var id=((X.pr||{})[n]||[])[i];_pd(n,i);var c=gc(id);if(c&&c.pa===1){var still=Object.keys(X.pr||{}).some(function(k){return(X.pr[k]||[]).indexOf(id)>-1});if(!still){rfOff(c);sc();render()}}};
 rwTxt=function(n){if(n%2)return'1 booster';var a=((X.pr||{})[n]||[]).map(function(id){var c=gc(id);return c?'<button class="lk" onclick="CS.sel='+c.id+';CS.edit=1;CS.ei=0;go(\'cd\')">'+esc(c.n)+'</button> <span class="cap">(box: '+esc(c.s2||'not set')+')</span>':''}).filter(Boolean);return a.length?a.join(', '):'<span class="cap">Cards (not set)</span>'};
-function initPk(){X.pk={};X.era=0;X.rfb={};X.fc={};G.players.forEach(function(_,i){X.pk[i]={}});save()}
+function initPk(){X.pk={};X.era=0;X.rfb={};X.fc={};X.ul={};X.ua={};G.players.forEach(function(_,i){X.pk[i]={}});save()}
 var _sd0=startD0;startD0=function(){var o=X;_sd0.apply(this,arguments);if(X!==o&&X.started)initPk()};
 function openPk(s){var m=me();X.pk=X.pk||{};var o=X.pk[m]||{},got;if(!(o[s]>0))return;
  if(isPre(s)){got=CD.filter(function(c){return c.s===s}).map(function(c){return c.id});if(!got.length){BSt.msg='Preset booster '+s+' has no cards yet.';render();return}}
@@ -1485,12 +1486,21 @@ function openPk(s){var m=me();X.pk=X.pk||{};var o=X.pk[m]||{},got;if(!(o[s]>0))r
  var col=colOf(m);got.forEach(function(id){col[id]=(col[id]||0)+1});o[s]--;if(!o[s])delete o[s];
  X.bl=X.bl||[];X.bl.unshift({p:m,s:s,c:got,f:2,d:Date.now()});BSt={set:s,msg:'',cards:got,step:0,rev:0,last:[]};save();go('bo')}
 function eraNext(){var s=PRE[X.era||0];if(!s)return;X.pk=X.pk||{};G.players.forEach(function(_,i){X.pk[i]=X.pk[i]||{};X.pk[i][s]=(X.pk[i][s]||0)+1});X.era=(X.era||0)+1;save();render()}
-function lkTog(s){X.lk=X.lk||{};if(X.lk[s])delete X.lk[s];else X.lk[s]=1;save();render()}
-var _bb=buyB;buyB=function(s,free){if((X.lk||{})[s]){BSt.msg='This expansion is not available yet.';render();return}_bb(s,free)};
+/* v70: a draft with X.ul starts with every box locked but the first; X.ul={open boxes}, X.uf=1 when the first one was locked by hand,
+   X.ua={boxes that ran out and already opened the next one}. Older drafts keep X.lk={locked boxes} */
+function isLk(s){if(!X.ul)return!!(X.lk||{})[s];if(X.ul[s])return false;if(BASE&&s===firstBox())return!!X.uf;return true}
+function lkSet(s,on){if(!X.ul){X.lk=X.lk||{};if(on)X.lk[s]=1;else delete X.lk[s];return}if(BASE&&s===firstBox()){X.uf=on?1:0;if(on)delete X.ul[s];return}if(on)delete X.ul[s];else X.ul[s]=1}
+function lkTog(s){lkSet(s,!isLk(s));lkAuto();save();render()}
+/* a box with no packs left opens the next expansion, once per box */
+function lkAuto(){if(!BASE||!X.started||!X.ul)return false;var m=sIdx(),B=BASE.boxes.map(function(b){return b.n}).filter(function(n){return m[n]||m[xOf(n)]}),ch=false;X.ua=X.ua||{};
+ B.forEach(function(n,i){if(isLk(n)||X.ua[n]||boxN(n)>0)return;X.ua[n]=1;ch=true;var x=B[i+1];if(x&&isLk(x)){lkSet(x,0);flash(n+' ran out of packs. '+x+' is now available.')}});return ch}
+/* older drafts: lock what nobody opened yet */
+function lkOld(){askC('Lock every expansion that nobody opened yet? They open one by one when a box runs out, or with the Unlock button.',function(){var u={};(X.bl||[]).forEach(function(e){if(BORD[e.s]!==undefined&&!(X.lk||{})[e.s])u[e.s]=1});X.ul=u;X.uf=0;X.ua={};X.lk={};lkAuto();save();render()},'Lock')}
+var _bb=buyB;buyB=function(s,free){if(isLk(s)){BSt.msg='This expansion is not available yet.';render();return}_bb(s,free)};
 var _vbs=viewBs;viewBs=function(){if(!X.started)return _vbs();var m=me(),h=_vbs(),o=(X.pk||{})[m]||{},ks=Object.keys(o),L=setsList(),i=0,nx=PRE[X.era||0];
  var st='',pkc=function(s){return'<div class="xcard">'+(PIMG[s]?'<span class="pkt" style="background-image:url('+PIMG[s]+')"></span>':'')+'<b>'+esc(s)+('')+'</b><span class="cap">'+o[s]+' pack'+(o[s]===1?'':'s')+' to open</span><div class="bar" style="margin-top:6px"><button class="b" data-s="'+esc(s)+'" onclick="openPk(this.dataset.s)">Open pack</button></div></div>'};[['Starting an era',ks.filter(isPre)],['Free packs',ks.filter(function(s){return!isPre(s)})]].forEach(function(g){if(g[1].length)st+='<h2>'+g[0]+'</h2>'+g[1].map(pkc).join('')});
  h=h.replace('</span></div>','</span></div>'+st);
- h=h.replace(/Use free booster<\/button>/g,function(mt){var s=L[i++];if(s===undefined)return mt;var lk=(X.lk||{})[s];return mt+'<button class="b g" data-s="'+esc(s)+'" onclick="lkTog(this.dataset.s)">'+(lk?'Locked: unlock':'Lock')+'</button>'});
+ h=h.replace(/Use free booster<\/button>/g,function(mt){var s=L[i++];if(s===undefined)return mt;var lk=isLk(s);return mt+'<button class="b g" data-s="'+esc(s)+'" onclick="lkTog(this.dataset.s)">'+(lk?'Unlock':'Lock')+'</button>'});
  h+='<h2>Booster eras</h2><div class="xcard"><span class="cap">'+(nx?'Next era booster: '+nx:'All era boosters were given.')+'</span>'+(nx?'<div class="bar" style="margin-top:6px"><button class="b" onclick="eraNext()">Give '+nx+' to all players</button></div>':'')+'</div>';return h};
 var _ac=addCard;addCard=function(id,z){var c=gc(id);if(c&&rfLocked(c)){KS.msg='Locked until the expansion '+c.s2+' is available.';render();return}_ac(id,z)};
 
@@ -1758,7 +1768,7 @@ function bq(s){return Math.max(1,Math.min(10,BQ[s]||1))}
 function bqRaw(e){var t=document.createElement('textarea');t.innerHTML=e;return t.value}
 function qsel(e){var n=bq(bqRaw(e)),o='';for(var i=1;i<=10;i++)o+='<option value="'+i+'"'+(i===n?' selected':'')+'>'+i+'</option>';return'<label class="qty">Packs <select aria-label="Number of packs" data-s="'+e+'" onchange="BQ[this.dataset.s]=+this.value">'+o+'</select></label>'}
 function bSession(L){var f=L[0],all=[];L.forEach(function(x){all=all.concat(x.got)});BSt={set:f.s,msg:'',cards:all,step:0,rev:0,last:[],q:[],qs:[],all:[],pt:1,np:L.length,pi:1,fin:0};save();go('bo')}
-function buyN(s,free){var m=me(),n=bq(s);if((X.lk||{})[s]){BSt.msg='This expansion is not available yet.';render();return}
+function buyN(s,free){var m=me(),n=bq(s);if(isLk(s)){BSt.msg='This expansion is not available yet.';render();return}
  if(free){if(((X.fb||{})[m]||0)<n){BSt.msg='You only have '+((X.fb||{})[m]||0)+' free booster(s).';render();return}}else if(calc(G).pts[m]<3*n){BSt.msg='You need '+(3*n)+' points for '+n+' pack'+(n>1?'s':'')+'.';render();return}
  if(boxN(s)<n){BSt.msg='The box only has '+boxN(s)+' pack(s) left.';render();return}
  var L=[],o=colOf(m);X.bl=X.bl||[];for(var i=0;i<n;i++){var got=drawPack(s);got.forEach(function(id){o[id]=(o[id]||0)+1});if(free)X.fb[m]--;else{G.bo=G.bo||[];G.bo[m]=(G.bo[m]||0)+1}X.bl.unshift({p:m,s:s,c:got,f:free?1:0,d:Date.now()});L.push({s:s,got:got})}
@@ -2170,7 +2180,7 @@ var _ccgB=ccGrid;ccGrid=function(){if(!BASE)return _ccgB();var f=ccList,L=f();if
 function ownOnly(fn){return function(){if(!BASE)return fn();var all=CD,h;CD=all.filter(function(c){return usedC(c.id)>0});try{h=fn()}finally{CD=all;SIX=GIX=null}return h}}
 bqHtml=ownOnly(bqHtml);
 var _vdX=viewCD;viewCD=function(){var h=_vdX(),c=gc(CS.sel),x=c&&xBox(c.s);return x?h.replace('Set: '+c.s+' ',function(m){return m+'(in '+esc(x)+' packs) '}):h};
-var _rlX=rfLocked;rfLocked=function(c){return _rlX(c)||(isRf(c)&&xBox(c.s2)&&(X.lk||{})[xBox(c.s2)])};
+var _rlX=rfLocked;rfLocked=function(c){return _rlX(c)||(isRf(c)&&xBox(c.s2)&&isLk(xBox(c.s2)))};
 /* booster shop */
 var _vbD=viewBs;viewBs=function(){var h=_vbD();if(!BASE||!X.started)return h;h=h.replace(/Set 1 packs/g,firstBox()+' packs');h=h.replace(/<div class="bbt"><b>([^<]*)<\/b><span class="cap">Booster box · [^<]*<\/span>/g,function(m,e){var x=xOf(bqRaw(e)),k=x?(sIdx()[x]||[]).length:0;return k?m+'<span class="cap">Includes '+x+' ('+k+' card'+(k===1?'':'s')+')</span>':m});var i=h.indexOf('<div class="bbx">');return i<0?h:h.slice(0,i)+'<input id="bfq" placeholder="Search box" aria-label="Search box" value="'+esc(BFQ)+'" oninput="bFil(this.value)">'+h.slice(i)};
 function bFil(v){BFQ=v;var q=v.trim().toLowerCase();document.querySelectorAll('.bbx').forEach(function(e){var t=e.querySelector('.bbt b');e.style.display=!q||(t&&t.textContent.toLowerCase().indexOf(q)>-1)?'':'none'})}
@@ -2195,8 +2205,8 @@ var _dpT=drawPack;drawPack=function(s){var r=_dpT(s),t=BASE&&!isPre(s)&&s!==firs
 function trollPay(b0){if(BSt===b0||!BSt.cards||!BSt.cards.length)return;var t=trollCard(),n=t?BSt.cards.filter(function(id){return id===t.id}).length:0;if(!n)return;var m=me();delete colOf(m)[t.id];
  X.fb=X.fb||{};X.fb[m]=(X.fb[m]||0)+n;
  BSt.tr={n:n};save()}
-var _buT=buyN;buyN=function(s,f){var b=BSt;_buT(s,f);trollPay(b);bPre()};
-var _opT=openN;openN=function(s){var b=BSt;_opT(s);trollPay(b);bPre()};
+var _buT=buyN;buyN=function(s,f){var b=BSt;_buT(s,f);trollPay(b);bPre();if(BSt!==b&&lkAuto())save()};
+var _opT=openN;openN=function(s){var b=BSt;_opT(s);trollPay(b);bPre();if(BSt!==b&&lkAuto())save()};
 function trollTx(){var t=BSt.tr;return t.n+' free booster'+(t.n>1?'s':'')}
 /* covers.json: {box name: image} */
 var CVD={};
@@ -2296,7 +2306,7 @@ viewN=function(){if(!CL)return viewN0();if(!PF.n)return'<h1>New draft</h1><p cla
 createCloud=function(){if(NS.busy)return;var sl=autoSl();if(sl<0){NS.msg='There are already 3 drafts saved only on this phone. Delete one in Load draft.';render();return}
  NS.busy=1;NS.msg='';render();var n=NS.n===4?4:3,nm=[PF.n],a=[PF.a||''],op=[],i;for(i=1;i<n;i++){nm.push('Player '+(i+1));a.push('');op.push(i)}
  var bk=X.bk,code=gen(),cr=Date.now(),name=(NS.gn||'').trim()||'Game '+(sl+1),g=mk('',nm,a),mem={};g.open=op;mem[UID]=0;mem[PF.code]=0;
- var x={ban:[],rules:'',cool:[],lp:[8000,8000],lpp:[0,1],started:1,cr:cr,code:code,bk:bk,cp:snap(),gname:name,cloud:1,mem:mem,tt:ttSnap()},st=clone3({G:g,H:[],X:x});LASTW=Date.now();
+ var x={ban:[],rules:'',cool:[],lp:[8000,8000],lpp:[0,1],started:1,cr:cr,code:code,bk:bk,cp:snap(),gname:name,cloud:1,mem:mem,tt:ttSnap(),ul:{},ua:{}},st=clone3({G:g,H:[],X:x});LASTW=Date.now();
  FBM.f.setDoc(FBM.f.doc(DB,'drafts',code),{s:JSON.stringify(st),u:UID,t:LASTW}).then(function(){return invPut(PF.code,code,{n:name,by:PF.n,t:cr,x:0})}).then(function(){NS.busy=0;NS.gn='';useDraft(st,0,code,sl);flash('Draft created. Tap "Add players" when you want to add them.')}).catch(function(e){NS.busy=0;NS.msg='Could not create the draft '+obErr(e)+'.';render()})};
 /* players screen: empty seats, and 3 or 4 players while no match has a result */
 var AP={u:'',m:''};
@@ -2335,7 +2345,7 @@ var _vmF=viewM;viewM=function(){return _vmF().replace(/data-k="k" onclick="go\(t
 /* v65a: safer sync. One write at a time, card copies merge by difference, a change made while saving is never lost */
 var TXN=0,TXA=0,TXQ=null,BASEV=0;
 function col3(l,b,r){var o={};l=l||{};b=b||{};r=r||{};keys3(l,b,r).forEach(function(p){var L=l[p]||{},B=b[p]||{},R=r[p]||{},q={};keys3(L,B,R).forEach(function(c){if(L[c]===undefined&&R[c]===undefined)return;q[c]=Math.max(0,(+R[c]||0)+(+L[c]||0)-(+B[c]||0))});o[p]=q});return o}
-var _m365=merge3;merge3=function(L,B,R){var M=_m365(L,B,R);M.X.col=col3(L.X.col,B.X.col,R.X.col);['bn','rq','ch','tt'].forEach(function(k){if(L.X[k]||B.X[k]||R.X[k])M.X[k]=map3(L.X[k],B.X[k],R.X[k])});return M};
+var _m365=merge3;merge3=function(L,B,R){var M=_m365(L,B,R);M.X.col=col3(L.X.col,B.X.col,R.X.col);['bn','rq','ch','tt','lk','ul','ua'].forEach(function(k){if(L.X[k]||B.X[k]||R.X[k])M.X[k]=map3(L.X[k],B.X[k],R.X[k])});return M};
 var _ap65=applyD;applyD=function(d,first){if(TXN){TXQ=d;return}if(!first&&d.v&&d.v<=BASEV)return;_ap65(d,first);BASEV=d.v||0};
 var _wd65=watchDraft;watchDraft=function(c){BASEV=0;TXQ=null;_wd65(c)};
 function txRun(fn){var code=X.code,ref=FBM.f.doc(DB,'drafts',code),L=clone3(shared()),B=BASE3[code],done=null,dv=0,rt=0;TXN=1;
@@ -2562,6 +2572,13 @@ var _fl67=fld;fld=function(c,k,l,n){return _fl67(k==='t'?Object.assign({},c,{t:t
 var _go67=go;go=function(t){if(t!=='c'&&t!=='cd')CS.home=0;_go67(t)};
 var _rn67=render;render=function(){if(X.started&&!tT())ttInit();_rn67()};
 var _vc67=viewC;viewC=function(){var h=_vc67();if(!inD())h=h.replace(/Total\/In play/g,'Total');return'<p class="cap">'+(inD()?'Totals changed here count only for this draft. Starting totals are set in Card list on the start screen.':'Every new draft starts with these totals.')+'</p>'+h};
+
+/* v70: locked boxes in the shop, notice for the other players */
+var _vb70=viewBs;viewBs=function(){if(X.started&&lkAuto())save();var h=_vb70();if(!X.started||!BASE)return h;
+ h=h.replace(/<div class="bbx">[\s\S]*?(?=<div class="bbx">|<h2>|$)/g,function(m){var t=/<div class="bbt"><b>([^<]*)<\/b>/.exec(m);if(!t||!isLk(bqRaw(t[1])))return m;return m.replace('<div class="bbx">','<div class="bbx lkdbx">').replace(/(<div class="bbt"><b>[^<]*<\/b>)/,'$1<span class="lkdtg">🔒 Locked</span>').replace(/<label class="qty">[\s\S]*?<\/label>/,'').replace(/<button class="b(?: g)?" data-s="[^"]*" (?:disabled )?onclick="buy[A-Z]\(this\.dataset\.s,[01]\)">[^<]*<\/button>/g,'')});
+ if(!X.ul)h=h.replace('<div class="bbx','<div class="bar" style="margin:0 0 10px"><button class="b g" onclick="lkOld()">Lock unopened expansions</button></div><div class="bbx');return h};
+var _ad70=adopt3;adopt3=function(M){var u=X.ul,c=X.code;_ad70(M);if(X.code!==c||!u||!X.ul)return;Object.keys(X.ul).forEach(function(s){if(!u[s])flash(s+' is now available in the Booster shop.')})};
+var _rl70=rfLocked;rfLocked=function(c){return!FR&&_rl70(c)};
 </script>
 <script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
 </body>
